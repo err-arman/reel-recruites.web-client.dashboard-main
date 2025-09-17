@@ -1,4 +1,4 @@
-import { Outlet, createBrowserRouter, useNavigate } from "react-router-dom";
+import { Outlet, createBrowserRouter } from "react-router-dom";
 
 import { gql, useQuery } from "@apollo/client";
 import { LoadingOverlay } from "@mantine/core";
@@ -8,12 +8,14 @@ import { User, UserRole } from "./_app/gql-types/graphql";
 import NotFoundPage from "./pages/_404.page";
 import { adminPortalRouter } from "./pages/admin/admin.router";
 import { appPortalRouter } from "./pages/app/app.router";
-import ForgetPasswordPage from "./pages/auth/forget_password/forget_password.page";
-import LoginPage from "./pages/auth/login/login.page";
-import ResetPasswordPage from "./pages/auth/reset_password/reset_password.page";
+// import ForgetPasswordPage from "./pages/auth/forget_password/forget_password.page";
+// import LoginPage from "./pages/auth/login/login.page";
+// import ResetPasswordPage from "./pages/auth/reset_password/reset_password.page";
 import HomePage from "./pages/home.page";
 import DirectLogin from "./pages/direct-login.page";
 import ErrorPage from "./pages/error.page";
+import { initiateSSoLogin } from "./pages/auth/utils/sso-auth";
+import CallbackPage from "./pages/auth/callback/callback.page";
 
 const ME_QUERY = gql`
   query Me {
@@ -32,18 +34,20 @@ const ME_QUERY = gql`
 
 const AdminRouteProtection = () => {
   const [user, setUser] = useAtom(userAtom);
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const { loading } = useQuery<{ me: User }>(ME_QUERY, {
     onCompleted(data) {
       if (!data.me) {
         localStorage.clear();
-        navigate("/auth/login");
+        // navigate("/auth/login");
+        initiateSSoLogin();
       }
       setUser(data.me);
     },
     onError() {
       localStorage.clear();
-      navigate("/auth/login");
+      // navigate("/auth/login");
+      initiateSSoLogin();
     },
   });
 
@@ -61,20 +65,22 @@ const AdminRouteProtection = () => {
 
 const RecruiterRouteProtection = () => {
   const [user, setUser] = useAtom(userAtom);
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
   const { loading } = useQuery<{ me: User }>(ME_QUERY, {
     onCompleted(data) {
       if (!data.me) {
         localStorage.clear();
-        navigate("/auth/login");
+        // navigate("/auth/login");
+        initiateSSoLogin();
         return;
       }
       setUser(data.me);
     },
     onError() {
       localStorage.clear();
-      navigate("/auth/login");
+      // navigate("/auth/login");
+      initiateSSoLogin();
     },
   });
 
@@ -105,18 +111,22 @@ export const rootRouter = createBrowserRouter([
     element: <RecruiterRouteProtection />,
     children: appPortalRouter,
   },
+  // {
+  //   path: "auth/login",
+  //   element: <CallbackPage />,
+  // },
   {
-    path: "auth/login",
-    element: <LoginPage />,
+    path: "/callback",
+    element: <CallbackPage />,
   },
-  {
-    path: "auth/forget-password",
-    element: <ForgetPasswordPage />,
-  },
-  {
-    path: "auth/reset-password",
-    element: <ResetPasswordPage />,
-  },
+  // {
+  //   path: "auth/forget-password",
+  //   element: <ForgetPasswordPage />,
+  // },
+  // {
+  //   path: "auth/reset-password",
+  //   element: <ResetPasswordPage />,
+  // },
   {
     path: "direct-login",
     element: <DirectLogin />,

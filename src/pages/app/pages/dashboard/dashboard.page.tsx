@@ -16,9 +16,7 @@ const AppDashboardPage = () => {
     }
 
     axios
-      .get(
-        "https://api.reel-recruits.com/dashboard/application-summary"
-      )
+      .get(`${import.meta.env.VITE_API}/dashboard/application-summary`)
       .then((res) => {
         for (let i = 0; i < res.data.length; i++) {
           months[res.data[i]?._id?.month - 1] = res.data[i]?.applicants;

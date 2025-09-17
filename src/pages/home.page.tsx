@@ -4,6 +4,7 @@ import { gql, useQuery } from "@apollo/client";
 import { LoadingOverlay } from "@mantine/core";
 import { useAtom } from "jotai";
 import { useNavigate } from "react-router-dom";
+import { initiateSSoLogin } from "./auth/utils/sso-auth";
 
 const ME_QUERY = gql`
   query MeQuery {
@@ -24,6 +25,9 @@ const HomePage = () => {
       if (!data.me) {
         localStorage.clear();
         navigate("/auth/login");
+        // initiateSSoLogin();
+          // window.location.href = `${import.meta.env.VITE_SSO_SERVER_URL}/login?token=${import.meta.env.VITE_SSO_TOKEN}&redirect_url=${import.meta.env.VITE_SSO_REDIRECT_URL}`;
+
         return;
       }
 
@@ -39,7 +43,8 @@ const HomePage = () => {
       }
     },
     onError() {
-      navigate("/auth/login");
+      // navigate("/auth/login");
+      initiateSSoLogin();
     },
   });
 

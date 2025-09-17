@@ -18,7 +18,7 @@ const AdminDashboardPage = () => {
 
     axios
       .get(
-        "https://api.reel-recruits.com/dashboard/application-summary"
+        `${import.meta.env.VITE_API}/dashboard/application-summary`
       )
       .then((res) => {
         for (let i = 0; i < res.data.length; i++) {

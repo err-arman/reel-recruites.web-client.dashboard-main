@@ -1,12 +1,14 @@
-import { Reset__Password__Mutation } from '@/_app/common/modules/auth/utils/query.auth';
-import { Notify } from '@/_app/utils/Notify';
 import { useMutation } from '@apollo/client';
 import { ErrorMessage } from '@hookform/error-message';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Input, Paper, PasswordInput, Text } from '@mantine/core';
+import { showNotification } from '@mantine/notifications';
+import { IconCheck, IconX } from '@tabler/icons-react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import * as Yup from 'yup';
+import { Reset__Password__Mutation } from '../utils/query.auth';
+import { initiateSSoLogin } from '@/_app/utils/sso-auth';
 
 const ResetPasswordPage = () => {
 	const [params] = useSearchParams();
@@ -38,15 +40,26 @@ const ResetPasswordPage = () => {
 	// reset password mutation
 	const [resetPassword, { loading: resetting_password }] = useMutation(
 		Reset__Password__Mutation,
-		Notify({
-			successTitle: 'Password reset successfully!',
-			successMessage: 'Please login using new password.',
-			errorTitle: 'Failed to reset password!',
-			errorMessage: 'Please try again later.',
-			onSuccess: () => {
-				navigate('/auth/login');
+		{
+			onCompleted: () => {
+				showNotification({
+					title: 'Password reset successfully!',
+					message: 'Please login using new password.',
+					color: 'teal',
+					icon: <IconCheck />,
+				});
+				initiateSSoLogin();
 			},
-		})
+
+			onError: () => {
+				showNotification({
+					title: 'Failed to reset password!',
+					message: 'Please try again later.',
+					color: 'red',
+					icon: <IconX />,
+				});
+			},
+		}
 	);
 
 	// handle submit form
@@ -68,42 +81,39 @@ const ResetPasswordPage = () => {
 	};
 
 	return (
-		<div className='mx-auto my-20 md:w-4/12'>
-			<Paper withBorder p={'sm'}>
-				<form
-					onSubmit={handleSubmit(handleOnSubmitForm)}
-					className='flex flex-col gap-2'
+		// <div className='mx-auto my-20 md:w-4/12'>
+		<Paper withBorder p={'sm'}>
+			<form
+				onSubmit={handleSubmit(handleOnSubmitForm)}
+				className='flex flex-col gap-2'
+			>
+				<Input.Wrapper
+					label='Password'
+					error={<ErrorMessage errors={errors} name='password' />}
 				>
-					<Input.Wrapper
-						label='Password'
-						error={<ErrorMessage errors={errors} name='password' />}
-					>
-						<PasswordInput
-							placeholder='New password'
-							{...register('password')}
-						/>
-					</Input.Wrapper>
+					<PasswordInput placeholder='New password' {...register('password')} />
+				</Input.Wrapper>
 
-					<Input.Wrapper
-						label='Confirm password'
-						error={<ErrorMessage errors={errors} name='confirmPassword' />}
-					>
-						<PasswordInput
-							placeholder='Confirm password'
-							{...register('confirmPassword')}
-						/>
-					</Input.Wrapper>
+				<Input.Wrapper
+					label='Confirm password'
+					error={<ErrorMessage errors={errors} name='confirmPassword' />}
+				>
+					<PasswordInput
+						placeholder='Confirm password'
+						{...register('confirmPassword')}
+					/>
+				</Input.Wrapper>
 
-					<Button loading={resetting_password} type='submit'>
-						Reset
-					</Button>
+				<Button loading={resetting_password} type='submit'>
+					Reset
+				</Button>
 
-					<Text>
-						<Link to={'/auth/forget-password'}>Forget password ?</Link>
-					</Text>
-				</form>
-			</Paper>
-		</div>
+				<Text>
+					<Link to={'/auth/forget-password'}>Forget password ?</Link>
+				</Text>
+			</form>
+		</Paper>
+		// </div>
 	);
 };
 
